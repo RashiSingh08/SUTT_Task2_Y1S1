@@ -1,57 +1,60 @@
 import json
-import csv
 from datetime import date
+
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
+
 from rides.models import Cab, Destination
 
-class Command(BaseCommand):
-    help = "Load cabs from a file. JSON or CSv most times."
-    def add_arguments(self, parser):
-        parser.add_argument(path)
-        # Something wrong with path here... Yellow squiggly lines. Check later...
 
-    def handle(self, *args, **options):
+class Command(BaseCommand): 
+    help = "Load them up. Destinations and Cabs. From a JSON file."
+
+    def add_arguments(self, parser):
+        parser.add_argument("path")  
+
+    def handle(self, *args, **options):  
         try:
-            with open(options[path], encoding = "utf-8") as thefile:
-                data = json.load(thefile)
-            desti, cabcab = data[destinations], data[cabs]
-            #WHy are there so many squiggly lines??
-            # Why?!?! WWWHHYY?!?!
-            # Baad mei syntax check karliyo, ladki...
-        except (OSError, ValueError, KeyError, TypeError) as error:  # missing or broken file
-            raise CommandError(f"Sorry for the inconvinience. Could not read the file: {error}")
+            with open(options["path"], encoding="utf-8") as file:  
+                # closes itself afterwards
+                data = json.load(file)  
+            desti, cabcab = data["destinations"], data["cabs"]  
+            # the two lists we expect
+        except (OSError, ValueError, KeyError, TypeError) as error: 
+            raise CommandError(f"Could not read file: {error}")
 
         for name in desti:
-            Destination.objects.get_or_create(name=name)  # creates only if missing
+            Destination.objects.get_or_create(name=name)  
+            # creates only if missing
 
         added = skipped = 0  # counters for the summary
-        for number, row in enumerate(cabcab, start=1):  # number rows from 1
+        for number, row in enumerate(cabcab, start=1):  
             try:
-                driver = row[driver].strip()  # remove stray spaces... 
-                #Stray spaces were so troublesome in C...
-                day = date.fromisoformat(row[date])
-                if Cab.objects.filter(driver_name=driver, date=day, slot=row[slot]).exists():
-                    self.stdout.write(f"Row {number}: already loaded, skipped")  # safe to re-run
+                driver = row["driver"].strip()  # remove stray spaces
+                # They were so very unpleasant to deal with in C too
+                day = date.fromisoformat(row["date"])  
+                if Cab.objects.filter(driver_name=driver, date=day, slot=row["slot"]).exists():
+                    self.stdout.write(f"Row {number}: already loaded, skipped")  
+                    # safe to re-run
                     skipped += 1
                     continue
                 cab = Cab(
                     driver_name=driver,
-                    destination=Destination.objects.get(name=row[destination]),  # must be a listed place
-                    date=day,
-                    slot=row[slot],
-                    seats=row[seats],
-                    fare=row[fare],
+                    destination=Destination.objects.get(name=row["destination"]),  
+                    slot=row["slot"],
+                    seats=row["seats"],
+                    fare=row["fare"],
                 )
-                cab.full_clean()  # run every validation; save() alone would not
+                cab.full_clean()  
+                # run every validation; save() alone would not save the world
                 cab.save()
                 added += 1
-            except KeyError as error:  # a field is missing
+            except KeyError as error:  
+                # Again, a field is missing
                 self.stderr.write(f"Row {number}: missing field {error}")
                 skipped += 1
             except (AttributeError, TypeError, ValueError, ValidationError, Destination.DoesNotExist) as error:
-                self.stderr.write(f"Row {number}: {error}")  # bad value; carry on with the next row
+                self.stderr.write(f"Row {number}: {error}")  
                 skipped += 1
 
         self.stdout.write(self.style.SUCCESS(f"Added {added}, skipped {skipped}."))
-

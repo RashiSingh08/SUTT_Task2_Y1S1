@@ -21,7 +21,7 @@ class User(AbstractUser):
     def year(self):
         if self.join_year is None:
             return None
-        today = timezone.localdata()
+        today = timezone.localdate()
         session = today.year if today.month <= 7 else today.year - 1
         if((session - self.join_year <= 0) or (session - self.join_year > 5)):
             return None
@@ -42,9 +42,9 @@ class Trip(models.Model):
         # Four timeslots is pretty generous, but having a late night/early morning 
         # slot would be nice too, I feel... There are always pesky late night trains/flights...
 
-    destinations = models.ForeignKey(Destination, on_delete = models.PROTECT)
+    destination = models.ForeignKey(Destination, on_delete = models.PROTECT)
     date = models.DateField()
-    Shift = models.CharField(max_length = 22, choices = Slot.choices)
+    slot = models.CharField(max_length = 22, choices = Slot.choices)
 
     class Meta:
         abstract = True
@@ -59,13 +59,13 @@ class Trip(models.Model):
 
 class Cab(Trip):
     driver_name = models.CharField(max_length = 44)
-    seats = models.PositiveSmallIntegerField(validators = [(MinValueValidator(1), MaxValueValidator(7))])
+    seats = models.PositiveSmallIntegerField(validators = [MinValueValidator(1), MaxValueValidator(7)])
     fare = models.PositiveIntegerField()
     dispatched_at = models.DateTimeField(blank = True, null = True)
     # one trouble I encounter here is validators not being defined??
     # Like boilerplate missed something huh...
 
-    class Meta:
+    class Meta(Trip.Meta):
         ordering = ["id"]
         constraints = [
             models.CheckConstraint(condition=Q(seats__gte=1, seats__lte=4), name="cab_seats_1_to_4"),
@@ -75,7 +75,7 @@ class Cab(Trip):
         # We make them here once and then we dont have to worry about anything in the code yonder...
 
     def __str__(self):
-        return f"{self.driver_name} to our destination {self.destination} on {self.date} {self.get_Slot_display()}"
+        return f"{self.driver_name} to our destination {self.destination} on {self.date} {self.get_slot_display()}"
 
 class RideRequest(Trip):
     class Status(models.TextChoices):
@@ -91,10 +91,10 @@ class RideRequest(Trip):
     student = models.ForeignKey(User, on_delete = models.PROTECT, related_name = "requester")
     status = models.CharField(max_length = 22, choices = Status.choices, default = Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete = models.PROTECT, blank = True, null = True, related_name = "Ride")
-    fare_share = models.PositiveIntegerField(max_digits = 11, decimal_digits = 2,blank = True, null = True)
+    fare_share = models.DecimalField(max_digits = 11, decimal_places = 2,blank = True, null = True)
     created_at = models.DateTimeField(auto_now_add = True)
 
-    class Meta:
+    class Meta(Trip.Meta):
         ordering = ["created_at", "id"]  
         # oldest first; id breaks exact ties
         constraints = [

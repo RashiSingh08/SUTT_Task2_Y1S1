@@ -5,8 +5,7 @@ from .models import Cab, Destination, RideRequest, User
 @admin.register(User)
 class TheStudentAdmin(UserAdmin):
     list_display = ['username', 'email', 'year', 'hostel', 'phone']
-    field_lists = UserAdmin.fieldsets + (("Student", {"fields":["phone", "hostel"]}),)
-    # Extra edit section
+    fieldsets = (*(UserAdmin.fieldsets or ()), ("Student", {"fields": ("phone", "hostel")}))    # Extra edit section
 
 admin.site.register(Destination)
 # Default admin page seems enough I guess...
@@ -29,11 +28,11 @@ class TheRideRequestAdmin(admin.ModelAdmin):
     # __ follows the relation
     list_select_related = ["student", "destination", "cab__destination"]  
     # avoids extra queries per row
-    actions = ["cancel_requests"]
+    actions = ["CancelTheRequests"]
 
     @admin.action(description = "Selected requests should be cancelled")
     def CancelTheRequests(self, request, queryset):
-        count = queryset.update(status = RideRequest.Status.WAITING).update(status = RideRequest.Status.CANCELLED)
+        count = queryset.filter(status=RideRequest.Status.WAITING).update(status=RideRequest.Status.CANCELLED)
         self.message_user(request, f"{count} request(s) were cancelled!")
         # Using request(s) feels pretty grown up. Newspaper vibes...
 
