@@ -27,5 +27,43 @@ class User(AbstractUser):
             return None
         return session - self.join_year
 
+class Destination(models.Model):
+    name = models.CharField(max_length = 100, unique = True)
 
+    def __str__(self):
+        return self.name
+
+class Trip(models.Model):
+    class Slot(models.TextChoices):
+        MORNING = 'MORNING', 'Morning', 'morning'
+        AFTERNOON = 'AFTERNOON', 'Afternoon', 'afternoon'
+        EVENING = 'EVENING', 'Evening', 'evening'
+        NIGHT = 'NIGHT', 'Night', 'night'
+        # Four timeslots is pretty generous, but having a late night/early morning 
+        # slot would be nice too, I feel... There are always pesky late night trains/flights...
+
+    destinations = models.ForeignKey(Destination, on_delete = models.PROTECT)
+    date = models.DateField()
+    Shift = models.CharField(max_length = 22, choices = Slot.choices)
+
+    class Meta:
+        abstract = True
+
+    def clean(self):
+        super().clean()
+        if self.date is None:
+            return
+        saved_data = type(self).objects.filter(pk = self.pk).values_list("date", flat = True).first()
+        if self.date != saved_data and self.date < timezone.localdate():
+            raise ValidationError("Date cannot be in the past.")
+        
+
+        
+
+        
+
+
+
+
+    
 
