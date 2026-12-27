@@ -1,3 +1,9 @@
-destination,date,slot,driver_name,seats,fare
-Delhi Airport,2027-01-10,morning,Ramesh,4,4000
-Jaipur,2027-01-10,evening,Suresh,3,3000
+{
+  "destinations": ["Delhi Airport", "Jaipur"],
+  "cabs": [
+    {"driver": "Ramesh", "destination": "Delhi Airport", "date": "2027-01-05", "slot": "morning", "seats": 4, "fare": 3600},
+    {"driver": "Suresh", "destination": "Jaipur", "date": "2027-01-05", "slot": "evening", "seats": 3, "fare": 2400},
+    {"driver": "Bad seats", "destination": "Jaipur", "date": "2027-01-06", "slot": "night", "seats": 9, "fare": 2400},
+    {"driver": "Bad date", "destination": "Jaipur", "date": "2020-01-01", "slot": "night", "seats": 2, "fare": 2400}
+  ]
+}
