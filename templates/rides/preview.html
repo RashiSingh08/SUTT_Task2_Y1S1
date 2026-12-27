@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ cab }}</h1>
+<ol>{% for r in rides %}<li>{{ r.student.email }}</li>{% empty %}<li>Nobody is waiting.</li>{% endfor %}</ol>
+<form method="post" action="{% url 'rides:dispatch' cab.pk %}">{% csrf_token %}<button>Dispatch</button></form>
+{% endblock %}

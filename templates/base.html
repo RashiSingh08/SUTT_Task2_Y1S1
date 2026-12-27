@@ -1,0 +1,26 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CabPool</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'rides:trip_board' %}">Trips</a>
+    <a href="{% url 'rides:new_request' %}">New request</a>
+    <a href="{% url 'rides:my_requests' %}">My requests</a>
+    <a href="{% url 'rides:my_cab' %}">My cab</a>
+    {% if perms.rides.coordinate %}<a href="{% url 'rides:dashboard' %}">Coordinator</a>{% endif %}
+    <a href="{% url 'account_logout' %}">Log out</a>
+  </nav>
+  {% endif %}
+  <main>
+    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

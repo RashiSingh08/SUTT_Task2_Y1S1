@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Upcoming trips</h1>
+<ul>
+{% for cab in cabs %}<li>{{ cab }} ({{ cab.seats }} seats)</li>
+{% empty %}<li>No cabs yet.</li>{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My cab</h1>
+{% for r in rides %}
+  <h2>{{ r.cab }}</h2><p>Your share: ₹{{ r.fare_share }}</p>
+  <ul>{% for p in r.cab.passengers.all %}<li>{{ p.student.get_full_name }}, {{ p.student.profile.phone }}</li>{% endfor %}</ul>
+{% empty %}<p>You have not been assigned a cab yet.</p>{% endfor %}
+{% endblock %}

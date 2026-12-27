@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+{% load socialaccount %}
+<h1>CabPool</h1>
+<form method="post" action="{% provider_login_url 'google' process='login' next=request.GET.next %}">
+  {% csrf_token %}<button>Sign in with Google</button>
+</form>
+{% endblock %}

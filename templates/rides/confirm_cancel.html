@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cancel this request?</h1>
+<p>{{ ride.destination }}, {{ ride.date }}</p>
+<form method="post">{% csrf_token %}<button>Cancel request</button></form>
+{% endblock %}

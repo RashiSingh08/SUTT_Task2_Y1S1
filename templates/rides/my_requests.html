@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My requests</h1>
+<ul>
+{% for r in rides %}<li>{{ r.destination }}, {{ r.date }}, {{ r.get_slot_display }}: {{ r.get_status_display }}
+  {% if r.status == "waiting" %}<a href="{% url 'rides:edit_request' r.pk %}">Edit</a>
+  <a href="{% url 'rides:cancel_request' r.pk %}">Cancel</a>{% endif %}</li>
+{% empty %}<li>No requests yet.</li>{% endfor %}
+</ul>
+{% endblock %}

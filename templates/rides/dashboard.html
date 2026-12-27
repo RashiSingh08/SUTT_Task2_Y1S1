@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Coordinator</h1>
+<p><a href="{% url 'rides:cab_new' %}">Add a cab</a></p>
+<ul>
+{% for cab in cabs %}<li>{{ cab }}
+  {% if cab.dispatched_at %}(dispatched){% else %}<a href="{% url 'rides:preview' cab.pk %}">Find matches</a>
+  <a href="{% url 'rides:cab_edit' cab.pk %}">Edit</a>{% endif %}</li>
+{% empty %}<li>No cabs yet.</li>{% endfor %}
+</ul>
+{% endblock %}
