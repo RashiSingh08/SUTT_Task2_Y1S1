@@ -35,10 +35,10 @@ class Destination(models.Model):
 
 class Trip(models.Model):
     class Slot(models.TextChoices):
-        MORNING = 'MORNING', 'Morning', 'morning'
-        AFTERNOON = 'AFTERNOON', 'Afternoon', 'afternoon'
-        EVENING = 'EVENING', 'Evening', 'evening'
-        NIGHT = 'NIGHT', 'Night', 'night'
+        MORNING = 'Morning', 'morning'
+        AFTERNOON = 'Afternoon', 'afternoon'
+        EVENING = 'Evening', 'evening'
+        NIGHT = 'Night', 'night'
         # Four timeslots is pretty generous, but having a late night/early morning 
         # slot would be nice too, I feel... There are always pesky late night trains/flights...
 
@@ -59,7 +59,7 @@ class Trip(models.Model):
 
 class Cab(Trip):
     driver_name = models.CharField(max_length = 44)
-    seats = models.PositiveSmallIntegerField(validators(MinValueValidator(1), MaxValueValidator(7)))
+    seats = models.PositiveSmallIntegerField(validators = [(MinValueValidator(1), MaxValueValidator(7))])
     fare = models.PositiveIntegerField()
     dispatched_at = models.DateTimeField(blank = True, null = True)
     # one trouble I encounter here is validators not being defined??
@@ -79,9 +79,9 @@ class Cab(Trip):
 
 class RideRequest(Trip):
     class Status(models.TextChoices):
-        WAITING = 'WAITING', 'Waiting', 'waiting'
-        DISPATCHED = 'DISPATCHED', 'Dispatched', 'dispatched'
-        CANCELLED = 'CANCELLED', 'Cancelled', 'cancelled'
+        WAITING = 'Waiting', 'waiting'
+        DISPATCHED = 'Dispatched', 'dispatched'
+        CANCELLED = 'Cancelled', 'cancelled'
         # One thing I havent thought of is, who's cancelling??
         # Like, can the driver cancel??
         # Should I give them this power...
