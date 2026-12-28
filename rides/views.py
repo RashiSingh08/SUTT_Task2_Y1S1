@@ -1,9 +1,12 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
-
+from django.contrib import messages
 from . import services
 from .forms import CabForm, ProfileForm, RideRequestForm
 from .models import Cab, RideRequest
+from django.utils.http import url_has_allowed_host_and_scheme
+from .decorators import profile_required
+
 
 
 def coordinator(view):
